@@ -41,5 +41,15 @@ data/
 *.sqlite
 *.sqlite-journal
 
+# Secrets & keys（防守性排除，即使这里通常不该出现这些文件）
+*.pem
+*.key
+*.crt
+*.p12
+id_rsa
+id_ed25519
+*.gz
+backups/
+
 # OS
 .DS_Store
