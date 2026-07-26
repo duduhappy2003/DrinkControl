@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 数字用等宽 tabular 版位，让统计跳动时不抖 */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-paper-card rounded-card shadow-card p-5;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition active:scale-[0.98];
+  }
+
+  .btn-primary {
+    @apply btn bg-ink text-paper hover:bg-ink-soft;
+  }
+
+  .btn-ghost {
+    @apply btn bg-paper-soft text-ink hover:bg-neutral-200;
+  }
+
+  .btn-danger {
+    @apply btn bg-accent text-white hover:opacity-90;
+  }
+
+  .input {
+    @apply w-full rounded-2xl border-0 bg-paper-soft px-4 py-3 text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-ink;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full bg-paper-soft px-3 py-1 text-sm text-ink-muted;
+  }
+
+  .chip-active {
+    @apply chip bg-ink text-paper;
+  }
+}
+
+/* 让主题过渡不显得太机械 */
+* {
+  transition-property: background-color, border-color, color;
+  transition-duration: 150ms;
+}

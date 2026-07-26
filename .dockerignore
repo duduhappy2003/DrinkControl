@@ -1,0 +1,32 @@
+# 构建产物
+node_modules
+dist
+build
+
+# 日志
+*.log
+npm-debug.log*
+
+# 环境
+.env
+.env.local
+.env.*.local
+
+# 数据
+data/
+*.db
+*.db-journal
+*.sqlite
+
+# Git & 编辑器
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# 文档（构建时用不着）
+docs
+README.md
+*.md

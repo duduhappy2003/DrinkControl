@@ -1,0 +1,44 @@
+name: drinkcontrol
+
+# 架构说明：
+# - 本 compose 只跑 server + web 两个容器
+# - HTTPS 与反向代理由宿主机上的 OpenResty (由 1Panel 管理) 负责
+# - 容器只绑定到 127.0.0.1，不暴露公网
+#
+# 需要在 1Panel 里做的事：
+#   1. 创建网站（反向代理类型），域名填你的域名
+#   2. 主源地址：http://127.0.0.1:8080
+#   3. 加一条额外的 location 规则：/api/*  ->  http://127.0.0.1:8787
+#   4. 申请 Let's Encrypt 证书
+#
+# 详见 docs/DEPLOYMENT.md
+
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.server
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: ${SERVER_PORT:-8787}
+      DB_PATH: ${DB_PATH:-/data/app.db}
+      INVITE_CODES: ${INVITE_CODES:-}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-5184000}
+      SESSION_COOKIE: ${SESSION_COOKIE:-drinkcontrol_sid}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://${DOMAIN}}
+    volumes:
+      - ./data:/data
+    # 只绑定 loopback，公网无法直接访问
+    ports:
+      - "127.0.0.1:${SERVER_HOST_PORT:-8787}:8787"
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-8080}:80"
+    depends_on:
+      - server

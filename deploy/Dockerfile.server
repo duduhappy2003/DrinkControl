@@ -1,0 +1,44 @@
+# ─────────────────────────── Stage 1: build ───────────────────────────
+FROM node:20-alpine AS build
+
+WORKDIR /app
+
+# 依赖层（利用 Docker 缓存）
+COPY server/package.json server/package-lock.json* ./
+RUN npm config set registry https://registry.npmmirror.com \
+ && npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+# 源码
+COPY server/tsconfig.json ./
+COPY server/src ./src
+
+# 编译 TS
+RUN npx tsc
+
+# ─────────────────────────── Stage 2: runtime ─────────────────────────
+FROM node:20-alpine AS runtime
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+# better-sqlite3 是原生模块，运行时需要 alpine 的 libc
+# 只安装 production 依赖
+COPY server/package.json server/package-lock.json* ./
+RUN apk add --no-cache python3 make g++ \
+ && npm config set registry https://registry.npmmirror.com \
+ && (npm ci --omit=dev --no-audit --no-fund || npm install --omit=dev --no-audit --no-fund) \
+ && apk del python3 make g++ \
+ && rm -rf /root/.npm /tmp/*
+
+# 复制编译产物
+COPY --from=build /app/dist ./dist
+
+# 数据目录（挂载点）
+RUN mkdir -p /data && chown -R node:node /data
+
+USER node
+
+EXPOSE 8787
+
+CMD ["node", "dist/index.js"]
