@@ -36,6 +36,8 @@ pnpm-debug.log*
 
 # Data (SQLite files go here; never commit real data)
 data/
+# 例外：前端饮品库种子数据是源码，必须提交
+!web/src/data/
 *.db
 *.db-journal
 *.sqlite
