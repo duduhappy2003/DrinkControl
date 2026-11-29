@@ -87,7 +87,7 @@ Worker → Settings → Variables and Secrets 里配置 `INVITE_CODES`。
 - [x] M1b：后端 + 登录 + 云同步
 - [x] M2：部署方案落地（Cloudflare Workers + D1，Git 自动部署）
 - [ ] M2.5：完成首次线上部署（GitHub 推送 + Cloudflare 连接，见部署指南）
-- [ ] M3：PWA 化
+- [x] M3：PWA 化（manifest + Service Worker + 图标，静默更新，API 不缓存）
 - [ ] M4：功能补齐
 - [ ] M5：UI 精修
 
