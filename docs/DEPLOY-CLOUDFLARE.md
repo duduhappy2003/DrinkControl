@@ -77,17 +77,23 @@ npx wrangler d1 create drinkcontrol
 npx wrangler d1 migrations apply DB --remote   # 建表（一次性）
 ```
 
-### 4.3 Cloudflare 连接 GitHub 自动部署
+### 4.3 GitHub 推送自动部署（已配置）
 
-1. Cloudflare 控制台 → **Workers & Pages → Create → Workers → Connect to Git**
-2. 授权 GitHub，选择刚才的仓库
-3. 构建配置：
-   - **Root directory**: `server`
-   - **Build command**: `cd ../web && npm ci && npm run build`
-   - **Deploy command**: `npx wrangler deploy`
-4. 点 Deploy
+采用 **GitHub Actions**（`.github/workflows/deploy.yml`），每次 push 到 main 自动执行：
+`npm ci + npm run build`（前端） → `npm ci + npx wrangler deploy`（Worker + 静态资源）。
 
-之后每次 `git push` 到 main 分支，Cloudflare 自动构建部署（免费版每月 3,000 分钟构建时长，本项目单次约 1 分钟）。
+**一次性配置**：在 GitHub 仓库 Settings → Secrets and variables → Actions 中配置两个密钥：
+
+| Secret | 值 | 获取方式 |
+|---|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | 账号 ID | `npx wrangler whoami` |
+| `CLOUDFLARE_API_TOKEN` | API Token | Cloudflare 控制台 → Profile → API Tokens → 用「Edit Cloudflare Workers」模板创建 |
+
+> 若改用 Cloudflare 控制台的 Connect to Git 集成代替 Actions，构建配置为：
+> Root directory = `server`，Build command = `cd ../web && npm ci && npm run build`，
+> Deploy command = `npx wrangler deploy`。两种方式二选一，不要同时启用。
+
+**版本要求**：CI 使用 Node 22（wrangler 4 要求 ≥ 22.12）。
 
 ### 4.4 配置邀请码（敏感变量）
 
