@@ -20,7 +20,7 @@
     {
       "binding": "DB",
       "database_name": "drinkcontrol",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "3a10aae9-6ce6-41fb-995b-d8c1d1394185",
       "migrations_dir": "migrations"
     }
   ],
