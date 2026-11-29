@@ -1,0 +1,39 @@
+// Cloudflare Workers 配置
+// https://developers.cloudflare.com/workers/wrangler/configuration/
+{
+  "name": "drinkcontrol",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+
+  // 前端构建产物目录：web/dist，静态请求免费不限量
+  // SPA 回退：未命中文件的路径返回 index.html（Vue Router history 模式）
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+
+  // D1 数据库（边缘 SQLite）
+  // 首次部署前先执行: npx wrangler d1 create drinkcontrol
+  // 然后把返回的 database_id 填到下面
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "drinkcontrol",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // 非敏感变量直接写在配置里，随 Git 提交
+  // 敏感变量（如邀请码）不要写在这里：在 Cloudflare 控制台 Worker Settings → Variables 里配置，
+  // 或本地开发放 .dev.vars（已 gitignore）
+  "vars": {
+    "NODE_ENV": "production",
+    "SESSION_COOKIE": "drinkcontrol_sid"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

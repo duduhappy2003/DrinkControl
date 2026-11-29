@@ -4,12 +4,14 @@
 
 - 定位：不评判、不施压、不提醒，只忠实记录并呈现数据
 - 平台：H5 + PWA（可添加到主屏幕）
+- 部署：Cloudflare Workers + D1（免费套餐），Git 推送自动部署
 - 状态：早期开发中
 
 详细文档见 [`docs/`](./docs)：
 - [`PRD.md`](./docs/PRD.md) — 产品需求
 - [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — 技术架构
 - [`DATA_MODEL.md`](./docs/DATA_MODEL.md) — 数据模型
+- [`DEPLOY-CLOUDFLARE.md`](./docs/DEPLOY-CLOUDFLARE.md) — 部署指南（主路径）
 
 ## 目录结构
 
@@ -17,8 +19,8 @@
 drinkcontrol/
 ├── docs/          # 设计文档
 ├── web/           # 前端（Vue 3 + Vite + Tailwind）
-├── server/        # 后端（Node + Hono + SQLite）
-└── deploy/        # 部署配置                    — 后续添加
+├── server/        # 后端（Hono，跑在 Cloudflare Workers 上，数据库 D1）
+└── deploy/        # VPS Docker 部署配置（Plan B，已弃用主路径）
 ```
 
 ## 开发环境准备
@@ -45,17 +47,13 @@ git --version
 ```bash
 cd server
 npm install --registry=https://registry.npmmirror.com   # 首次
-cp .env.example .env                                    # 首次
-npm run dev
+cp .dev.vars.example .dev.vars                          # 首次，配置邀请码
+npm run db:migrate:local                                # 首次，初始化本地 D1
+npm run dev                                             # wrangler dev → http://127.0.0.1:8787
 ```
 
-启动成功会看到：
-
-```
-✔ server listening on http://localhost:8787
-```
-
-后端默认监听 `8787`（**避开了 Windows 系统保留的 2923-3422 段**）。数据库文件 `server/data/app.db` 会自动创建。
+wrangler dev 在本地模拟 Cloudflare Workers 运行时 + D1 数据库（数据存于
+`server/.wrangler/state/`，仅本机）。API 与线上行为一致。
 
 ### 前端（终端 2）
 
@@ -75,7 +73,8 @@ npm run dev
 
 ### 邀请码
 
-默认邀请码是 `welcome123`（在 `server/.env` 里改）。
+本地开发邀请码在 `server/.dev.vars` 里改（默认 `welcome123`）；线上在 Cloudflare 控制台
+Worker → Settings → Variables and Secrets 里配置 `INVITE_CODES`。
 
 - 不同邀请码用 `,` 分隔：`INVITE_CODES=alpha,beta,gamma`
 - 完全开放：`INVITE_CODES=*`
@@ -86,7 +85,8 @@ npm run dev
 - [x] M0：需求与架构定稿
 - [x] M1a：前端可本地运行
 - [x] M1b：后端 + 登录 + 云同步
-- [ ] M2：部署上线
+- [x] M2：部署方案落地（Cloudflare Workers + D1，Git 自动部署）
+- [ ] M2.5：完成首次线上部署（GitHub 推送 + Cloudflare 连接，见部署指南）
 - [ ] M3：PWA 化
 - [ ] M4：功能补齐
 - [ ] M5：UI 精修

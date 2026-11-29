@@ -4,11 +4,12 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import { eq } from 'drizzle-orm'
 import { v7 as uuidv7 } from 'uuid'
-import { db, schema } from '../db/client.js'
+import { schema } from '../db/client.js'
 import { hashPassword, verifyPassword } from '../utils/password.js'
 import { newSessionId, sessionTtlMs } from '../utils/session.js'
 import { checkInvite } from '../utils/invite.js'
-import { requireAuth, type AuthedVars } from '../middleware/auth.js'
+import { requireAuth } from '../middleware/auth.js'
+import type { AppEnv } from '../env.js'
 
 const emailSchema = z.string().email().max(200).toLowerCase().trim()
 const passwordSchema = z.string().min(8).max(200)
@@ -29,26 +30,27 @@ const changePasswordBody = z.object({
   new_password: passwordSchema,
 })
 
-const cookieName = () => process.env.SESSION_COOKIE ?? 'drinkcontrol_sid'
-const isProd = () => process.env.NODE_ENV === 'production'
+const cookieName = (c: { env: AppEnv['Bindings'] }) => c.env.SESSION_COOKIE ?? 'drinkcontrol_sid'
+const isProd = (c: { env: AppEnv['Bindings'] }) => c.env.NODE_ENV === 'production'
 
-function setSessionCookie(c: Parameters<typeof setCookie>[0], sid: string, ttlMs: number) {
-  setCookie(c, cookieName(), sid, {
+function setSessionCookie(c: Parameters<typeof setCookie>[0], name: string, sid: string, ttlMs: number, secure: boolean) {
+  setCookie(c, name, sid, {
     httpOnly: true,
-    secure: isProd(),
+    secure,
     sameSite: 'Lax',
     path: '/',
     maxAge: Math.floor(ttlMs / 1000),
   })
 }
 
-export const authRoutes = new Hono<{ Variables: AuthedVars }>()
+export const authRoutes = new Hono<AppEnv>()
 
 authRoutes.post('/register', zValidator('json', registerBody), async (c) => {
   const { email, password, invite } = c.req.valid('json')
-  if (!checkInvite(invite)) {
+  if (!checkInvite(invite, c.env.INVITE_CODES)) {
     return c.json({ error: 'invalid_invite' }, 403)
   }
+  const db = c.get('db')
   const exists = await db.select().from(schema.users).where(eq(schema.users.email, email)).get()
   if (exists) return c.json({ error: 'email_taken' }, 409)
   const now = Date.now()
@@ -73,54 +75,52 @@ authRoutes.post('/register', zValidator('json', registerBody), async (c) => {
     updated_at: now,
   })
   const sid = newSessionId()
-  const ttl = sessionTtlMs()
+  const ttl = sessionTtlMs(c.env.SESSION_TTL_SECONDS)
   await db.insert(schema.sessions).values({
     id: sid,
     user_id: id,
     expires_at: now + ttl,
     created_at: now,
   })
-  setSessionCookie(c, sid, ttl)
+  setSessionCookie(c, cookieName(c), sid, ttl, isProd(c))
   return c.json({ ok: true, user: { id, email } })
 })
 
 authRoutes.post('/login', zValidator('json', loginBody), async (c) => {
   const { email, password } = c.req.valid('json')
+  const db = c.get('db')
   const u = await db.select().from(schema.users).where(eq(schema.users.email, email)).get()
   if (!u) return c.json({ error: 'invalid_credentials' }, 401)
   const ok = await verifyPassword(u.password_hash, password)
   if (!ok) return c.json({ error: 'invalid_credentials' }, 401)
   const now = Date.now()
   const sid = newSessionId()
-  const ttl = sessionTtlMs()
+  const ttl = sessionTtlMs(c.env.SESSION_TTL_SECONDS)
   await db.insert(schema.sessions).values({
     id: sid,
     user_id: u.id,
     expires_at: now + ttl,
     created_at: now,
   })
-  setSessionCookie(c, sid, ttl)
+  setSessionCookie(c, cookieName(c), sid, ttl, isProd(c))
   return c.json({ ok: true, user: { id: u.id, email: u.email } })
 })
 
 authRoutes.post('/logout', requireAuth, async (c) => {
-  const sid = c.req.header('cookie')?.match(/(?:^|;\s*)([^=]+)=([^;]+)/g)
-  // 直接根据 cookie 找到 sid 再删；简化实现 —— 用 requireAuth 已确认 user 有效
-  const name = cookieName()
+  const name = cookieName(c)
   const cookieHeader = c.req.header('cookie') ?? ''
   const m = cookieHeader.split(';').map((s) => s.trim()).find((s) => s.startsWith(name + '='))
   if (m) {
     const val = m.slice(name.length + 1)
-    await db.delete(schema.sessions).where(eq(schema.sessions.id, val))
+    await c.get('db').delete(schema.sessions).where(eq(schema.sessions.id, val))
   }
   deleteCookie(c, name, { path: '/' })
-  void sid
   return c.json({ ok: true })
 })
 
 authRoutes.get('/me', requireAuth, async (c) => {
   const uid = c.get('user_id')
-  const u = await db.select().from(schema.users).where(eq(schema.users.id, uid)).get()
+  const u = await c.get('db').select().from(schema.users).where(eq(schema.users.id, uid)).get()
   if (!u) return c.json({ error: 'not_found' }, 404)
   return c.json({ user: { id: u.id, email: u.email } })
 })
@@ -128,6 +128,7 @@ authRoutes.get('/me', requireAuth, async (c) => {
 authRoutes.post('/change-password', requireAuth, zValidator('json', changePasswordBody), async (c) => {
   const uid = c.get('user_id')
   const { old_password, new_password } = c.req.valid('json')
+  const db = c.get('db')
   const u = await db.select().from(schema.users).where(eq(schema.users.id, uid)).get()
   if (!u) return c.json({ error: 'not_found' }, 404)
   const ok = await verifyPassword(u.password_hash, old_password)
@@ -140,26 +141,27 @@ authRoutes.post('/change-password', requireAuth, zValidator('json', changePasswo
   // 修改密码后，除当前 session 外的其他 session 全部失效
   await db.delete(schema.sessions).where(eq(schema.sessions.user_id, uid))
   const sid = newSessionId()
-  const ttl = sessionTtlMs()
+  const ttl = sessionTtlMs(c.env.SESSION_TTL_SECONDS)
   await db.insert(schema.sessions).values({
     id: sid,
     user_id: uid,
     expires_at: Date.now() + ttl,
     created_at: Date.now(),
   })
-  setSessionCookie(c, sid, ttl)
+  setSessionCookie(c, cookieName(c), sid, ttl, isProd(c))
   return c.json({ ok: true })
 })
 
 authRoutes.post('/delete-account', requireAuth, zValidator('json', z.object({ password: passwordSchema })), async (c) => {
   const uid = c.get('user_id')
   const { password } = c.req.valid('json')
+  const db = c.get('db')
   const u = await db.select().from(schema.users).where(eq(schema.users.id, uid)).get()
   if (!u) return c.json({ error: 'not_found' }, 404)
   const ok = await verifyPassword(u.password_hash, password)
   if (!ok) return c.json({ error: 'invalid_credentials' }, 401)
   // 级联删除：sessions / drinks / entries / settings 都通过 FK ON DELETE CASCADE 自动清理
   await db.delete(schema.users).where(eq(schema.users.id, uid))
-  deleteCookie(c, cookieName(), { path: '/' })
+  deleteCookie(c, cookieName(c), { path: '/' })
   return c.json({ ok: true })
 })

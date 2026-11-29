@@ -1,6 +1,7 @@
-// 邀请码校验
-export function checkInvite(code: string | undefined): boolean {
-  const raw = process.env.INVITE_CODES?.trim()
+// 邀请码校验（配置来自 Workers bindings）
+
+export function checkInvite(code: string | undefined, inviteCodesEnv: string | undefined): boolean {
+  const raw = inviteCodesEnv?.trim()
   if (!raw) return false // 未配置任何邀请码 = 关闭注册
   if (raw === '*') return true // 显式开放
   if (!code) return false

@@ -5,8 +5,9 @@ import { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import { and, eq, gt } from 'drizzle-orm'
-import { db, schema } from '../db/client.js'
-import { requireAuth, type AuthedVars } from '../middleware/auth.js'
+import { schema } from '../db/client.js'
+import { requireAuth } from '../middleware/auth.js'
+import type { AppEnv } from '../env.js'
 
 // —— Zod schemas ——
 
@@ -65,11 +66,12 @@ const pushBody = z.object({
 
 // —— routes ——
 
-export const syncRoutes = new Hono<{ Variables: AuthedVars }>()
+export const syncRoutes = new Hono<AppEnv>()
 
 syncRoutes.get('/pull', requireAuth, async (c) => {
   const uid = c.get('user_id')
   const since = Number(c.req.query('since') ?? 0) || 0
+  const db = c.get('db')
 
   const [dks, ens, st] = await Promise.all([
     db
@@ -100,6 +102,7 @@ syncRoutes.get('/pull', requireAuth, async (c) => {
 syncRoutes.post('/push', requireAuth, zValidator('json', pushBody), async (c) => {
   const uid = c.get('user_id')
   const body = c.req.valid('json')
+  const db = c.get('db')
 
   // drinks upsert（LWW）
   if (body.drinks?.length) {

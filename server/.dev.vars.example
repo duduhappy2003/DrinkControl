@@ -1,0 +1,11 @@
+# 本地开发环境变量（wrangler dev 自动读取）
+# 复制此文件为 .dev.vars（已在 .gitignore 中排除，不要提交）
+
+# 邀请码（多个用逗号分隔）。留空 = 关闭注册；设为 * = 完全开放
+INVITE_CODES=welcome123
+
+# Session 有效期（秒）。默认 60 天
+# SESSION_TTL_SECONDS=5184000
+
+# CORS 允许来源（本地前端直连 wrangler dev 时才需要；走 vite 代理不需要）
+# CORS_ORIGINS=http://localhost:5173

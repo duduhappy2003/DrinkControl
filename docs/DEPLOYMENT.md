@@ -1,4 +1,7 @@
-# 部署指南
+# 部署指南（VPS 方案 — Plan B）
+
+> **当前主部署路径已切换为 Cloudflare Workers，见 [`DEPLOY-CLOUDFLARE.md`](./DEPLOY-CLOUDFLARE.md)。**
+> 本文档保留 VPS + 1Panel/OpenResty 方案作为备选。
 
 > 目标：把 DrinkControl 部署到 RackNerd VPS，由已有的 **1Panel + OpenResty** 接管 HTTPS 和反向代理。
 
