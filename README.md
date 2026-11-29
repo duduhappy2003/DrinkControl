@@ -27,7 +27,7 @@ drinkcontrol/
 
 在你的电脑上装好：
 
-1. **Node.js 20 LTS** — https://nodejs.org
+1. **Node.js 22 LTS** — https://nodejs.org（wrangler 4 要求 ≥ 22.12）
 2. **Git** — 大概率已装
 
 装完在终端里跑一下确认：
