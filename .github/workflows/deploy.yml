@@ -25,9 +25,11 @@ jobs:
           npm ci
           npm run build
 
-      # 部署 Worker + 静态资源
+      # 安装后端依赖并部署 Worker + 静态资源
       - name: Deploy Worker
         working-directory: server
-        run: npx wrangler deploy
+        run: |
+          npm ci
+          npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
