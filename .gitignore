@@ -63,3 +63,6 @@ backups/
 # 本地杂项
 .wrangler-test-*
 .workbuddy/
+
+# 测试临时文件
+.wb-sess-test-*
