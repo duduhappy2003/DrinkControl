@@ -26,11 +26,9 @@ onMounted(async () => {
 <template>
   <div class="min-h-screen bg-paper">
     <main class="mx-auto max-w-md px-5 pb-28 pt-8">
-      <router-view v-if="settings.loaded" v-slot="{ Component }">
-        <transition name="page" mode="out-in">
-          <component :is="Component" />
-        </transition>
-      </router-view>
+      <!-- 不使用 mode="out-in" 动画：安卓 WebView/PWA 上返回时若动画被中断
+           会导致新页面挂载不上，表现为底部 tab 点击无反应。直接切换更稳。 -->
+      <router-view v-if="settings.loaded" />
       <div v-else class="grid place-items-center py-32 text-ink-faint">
         载入中…
       </div>
@@ -39,18 +37,3 @@ onMounted(async () => {
     <ToastHost />
   </div>
 </template>
-
-<style scoped>
-.page-enter-active,
-.page-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-</style>
