@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#0a0a0a"/>
-  <!-- 三个同心环：今天的克制 / 本周 / 30 天，呼应首页三环卡片 -->
-  <circle cx="256" cy="248" r="168" fill="none" stroke="#fafaf9" stroke-width="10" stroke-dasharray="660 240" stroke-linecap="round" transform="rotate(-90 256 248)"/>
-  <circle cx="256" cy="248" r="132" fill="none" stroke="#fafaf9" stroke-width="10" stroke-dasharray="540 290" stroke-linecap="round" transform="rotate(-90 256 248)" opacity="0.75"/>
-  <circle cx="256" cy="248" r="96" fill="none" stroke="#fafaf9" stroke-width="10" stroke-dasharray="400 200" stroke-linecap="round" transform="rotate(-90 256 248)" opacity="0.5"/>
-  <!-- 中央酒杯意象 -->
-  <path d="M224 198 h64 l-8 52 a24 24 0 0 1 -48 0 z" fill="#fafaf9"/>
-  <rect x="251" y="256" width="10" height="56" rx="5" fill="#fafaf9"/>
-  <rect x="222" y="312" width="68" height="12" rx="6" fill="#fafaf9"/>
+  <rect width="512" height="512" fill="#faf7f0"/>
+  <!-- 素笺一盏：墨色酒杯 + 杯沿一线琥珀 -->
+  <path d="M186 138 h140 l-14 128 a56 56 0 0 1 -112 0 z" fill="none" stroke="#1a1a1a" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M192 176 h128" stroke="#d97706" stroke-width="18" stroke-linecap="round"/>
+  <rect x="243" y="268" width="26" height="94" rx="13" fill="#1a1a1a"/>
+  <rect x="176" y="362" width="160" height="26" rx="13" fill="#1a1a1a"/>
 </svg>

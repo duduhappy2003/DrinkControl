@@ -11,16 +11,16 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'DrinkControl — 克制型饮酒记录',
-        short_name: 'DrinkControl',
+        name: '知饮 — 克制型饮酒记录',
+        short_name: '知饮',
         description: '不评判、不施压，只忠实记录并呈现你的饮酒数据',
         lang: 'zh-CN',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#fafaf9',
-        theme_color: '#fafaf9',
+        background_color: '#faf7f0',
+        theme_color: '#faf7f0',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -35,7 +35,7 @@ export default defineConfig({
         // iOS 添加到主屏幕
         appleWebApp: {
           capable: true,
-          title: 'DrinkControl',
+          title: '知饮',
           statusBarStyle: 'default',
         },
       },
