@@ -18,6 +18,12 @@ const router = createRouter({
       props: true,
     },
     { path: '/stats', name: 'stats', component: () => import('@/views/StatsView.vue') },
+    {
+      path: '/entries/:id/edit',
+      name: 'entry-edit',
+      component: () => import('@/views/EntryEditView.vue'),
+      props: true,
+    },
     { path: '/calendar', name: 'calendar', component: () => import('@/views/CalendarView.vue') },
     { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
     { path: '/goals', name: 'goals', component: () => import('@/views/GoalsView.vue') },

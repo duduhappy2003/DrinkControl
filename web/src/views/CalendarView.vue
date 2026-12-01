@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { useEntriesStore } from '@/stores/entries'
 import { useSettingsStore } from '@/stores/settings'
@@ -9,6 +10,7 @@ import type { Entry } from '@/types'
 
 const entries = useEntriesStore()
 const settings = useSettingsStore()
+const router = useRouter()
 
 const anchor = ref(Date.now())
 const monthEntries = ref<Entry[]>([])
@@ -176,10 +178,11 @@ function selectCell(c: Cell) {
         {{ dayjs(selectedDay).format('MM 月 DD 日') }} · {{ selectedEntries.length }} 条
       </div>
       <div class="space-y-2">
-        <div
+        <button
           v-for="e in selectedEntries"
           :key="e.id"
-          class="flex items-center gap-3 rounded-xl bg-paper-soft px-3 py-2"
+          class="flex w-full items-center gap-3 rounded-xl bg-paper-soft px-3 py-2 text-left active:scale-[0.98]"
+          @click="router.push(`/entries/${e.id}/edit`)"
         >
           <span class="text-xl">{{ categoryEmoji(e.drink_snapshot.category) }}</span>
           <div class="flex-1 truncate">
@@ -191,7 +194,7 @@ function selectCell(c: Cell) {
           <div class="tabular text-sm font-bold">
             {{ fmtUnits(toEntryView(e, settings.unitDefG).standard_units) }}
           </div>
-        </div>
+        </button>
       </div>
     </section>
     <section v-else-if="selectedDay" class="card text-center text-sm text-ink-faint">

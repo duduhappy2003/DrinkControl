@@ -246,10 +246,11 @@ const cur = computed(() => settings.currency)
     <section v-if="recentView.length">
       <h2 class="mb-3 px-1 text-sm font-semibold text-ink-muted">最近记录</h2>
       <div class="space-y-2">
-        <div
+        <button
           v-for="e in recentView"
           :key="e.id"
-          class="card flex items-center gap-3 !p-3"
+          class="card flex items-center gap-3 !p-3 text-left active:scale-[0.98]"
+          @click="router.push(`/entries/${e.id}/edit`)"
         >
           <span class="text-2xl">{{ categoryEmoji(e.drink_snapshot.category) }}</span>
           <div class="flex-1 min-w-0">
@@ -262,7 +263,7 @@ const cur = computed(() => settings.currency)
             <div class="tabular text-sm font-bold">{{ fmtUnits(e.standard_units) }}</div>
             <div class="text-[10px] text-ink-faint">单位</div>
           </div>
-        </div>
+        </button>
       </div>
     </section>
 

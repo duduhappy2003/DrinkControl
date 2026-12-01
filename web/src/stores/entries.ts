@@ -45,5 +45,12 @@ export const useEntriesStore = defineStore('entries', () => {
     scheduleSync()
   }
 
-  return { recent, loaded, lastAt, loadRecent, loadRange, add, update, remove }
+  /** 软删除后 30 天内可恢复（撤销删除） */
+  async function restore(id: string) {
+    await dbUpdateEntry(id, { deleted_at: null })
+    await loadRecent()
+    scheduleSync()
+  }
+
+  return { recent, loaded, lastAt, loadRecent, loadRange, add, update, remove, restore }
 })
