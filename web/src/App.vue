@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import { useSettingsStore } from '@/stores/settings'
 import { useDrinksStore } from '@/stores/drinks'
 import { useEntriesStore } from '@/stores/entries'
@@ -12,14 +12,27 @@ const drinks = useDrinksStore()
 const entries = useEntriesStore()
 const account = useAccountStore()
 
+async function checkAndSync() {
+  await account.refreshMe()
+  if (account.user) await account.sync().catch(() => {})
+}
+
+function onVisible() {
+  // 从后台切回前台：网络可能已恢复，重新校验登录态并同步
+  if (document.visibilityState === 'visible') void checkAndSync()
+}
+
 onMounted(async () => {
   await settings.load()
   await drinks.load()
   await entries.loadRecent()
   // 后台探测登录状态；已登录则触发一次同步（不阻塞 UI）
-  account.refreshMe().then(() => {
-    if (account.user) account.sync().catch(() => {})
-  })
+  void checkAndSync()
+  document.addEventListener('visibilitychange', onVisible)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('visibilitychange', onVisible)
 })
 </script>
 
